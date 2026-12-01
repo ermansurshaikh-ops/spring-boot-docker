@@ -1,0 +1,35 @@
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: spring-postgres
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - a4615f3ed2b015c6796f38b02ebcd8324b2ba95a0dbd2891face92ff63f607c6:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build: .
+    container_name: docker-app-container
+    ports:
+      - "8081:8080"
+    environment:
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  a4615f3ed2b015c6796f38b02ebcd8324b2ba95a0dbd2891face92ff63f607c6:
+    external: true
